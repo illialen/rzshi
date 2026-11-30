@@ -3,54 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Погода</title>
+  <title>Поточна погода</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 32rem; margin: 3rem auto; padding: 0 1rem; }
-    form { display: flex; gap: .5rem; margin: 1.5rem 0; }
-    input { flex: 1; padding: .5rem; font-size: 1rem; }
-    button { padding: .5rem 1rem; font-size: 1rem; cursor: pointer; }
-    #result { min-height: 3rem; white-space: pre-wrap; }
-    .error { color: #b00020; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 3rem 1rem; background: #f1f5f9; color: #172739; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 34rem; margin: 0 auto; padding: clamp(1.25rem, 5vw, 2.5rem); background: white; border-radius: 1rem; }
+    h1 { margin: 0 0 1.5rem; line-height: 1.2; }
+    label { display: block; margin-bottom: .35rem; font-weight: 600; }
+    .search { display: flex; flex-wrap: wrap; gap: .5rem; }
+    input, button { padding: .65rem .85rem; font: inherit; border-radius: .5rem; }
+    input { flex: 1 1 10rem; width: 100%; min-width: 0; border: 1px solid #64748b; }
+    button { background: #174f78; color: white; border: 1px solid #174f78; cursor: pointer; }
+    button:disabled { opacity: .65; cursor: wait; }
+    a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid #17639a; outline-offset: 3px; }
+    #message { margin: .75rem 0 0; overflow-wrap: anywhere; }
+    #message:empty { margin: 0; }
+    .error { color: #a41e34; }
+    #weather { margin-top: 1.5rem; padding: 1rem; border-radius: .75rem; background: #edf5fa; }
+    #weather h2 { margin: 0 0 .75rem; overflow-wrap: anywhere; }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: .75rem; margin: 0; }
+    dt { color: #3f566c; }
+    dd { margin: 0; font-size: 1.4rem; font-weight: 650; }
+    footer { margin-top: 1.5rem; color: #3f566c; font-size: .875rem; }
+    footer a { color: #174f78; }
   </style>
 </head>
 <body>
-  <h1>Погода</h1>
+  <main>
+    <h1>Поточна погода</h1>
+    <form id="weather-form" novalidate>
+      <label for="city">Назва міста</label>
+      <div class="search">
+        <input id="city" name="city" placeholder="Наприклад, Київ" autocomplete="off" required>
+        <button type="submit">Показати</button>
+      </div>
+    </form>
 
-  <form id="weather-form">
-    <input id="city" name="city" placeholder="Назва міста" autocomplete="off" required>
-    <button type="submit">Показати</button>
-  </form>
-
-  <div id="result"></div>
+    <div aria-live="polite" aria-atomic="true">
+      <p id="message"></p>
+      <section id="weather" aria-labelledby="location" hidden>
+        <h2 id="location"></h2>
+        <dl>
+          <div><dt>Температура</dt><dd id="temperature"></dd></div>
+          <div><dt>Швидкість вітру</dt><dd id="wind"></dd></div>
+        </dl>
+      </section>
+    </div>
+    <footer>Дані про погоду від <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
+  </main>
 
   <script>
-    // Сторінка звертається до власного ендпоінта застосунку, а не до
-    // зовнішнього API напряму. Як показувати результат і як формулювати
-    // повідомлення про помилку — на ваш розсуд.
     const form = document.getElementById('weather-form');
-    const result = document.getElementById('result');
+    const cityInput = document.getElementById('city');
+    const submit = form.querySelector('button');
+    const message = document.getElementById('message');
+    const weather = document.getElementById('weather');
+    const locationName = document.getElementById('location');
+    const temperature = document.getElementById('temperature');
+    const wind = document.getElementById('wind');
+    const number = new Intl.NumberFormat('uk-UA');
+
+    function showMessage(text, isError = false) {
+      message.classList.toggle('error', isError);
+      message.textContent = text;
+    }
 
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const city = document.getElementById('city').value.trim();
-      result.className = '';
-      result.textContent = 'Запит…';
+      const city = cityInput.value.trim();
+      weather.hidden = true;
+      if (!city) {
+        showMessage('Введіть назву міста.', true);
+        cityInput.setAttribute('aria-invalid', 'true');
+        cityInput.focus();
+        return;
+      }
+
+      cityInput.removeAttribute('aria-invalid');
+      submit.disabled = true;
+      showMessage('Завантажуємо погоду…');
 
       try {
-        const response = await fetch('/api/weather?city=' + encodeURIComponent(city));
+        const query = new URLSearchParams({ city });
+        const response = await fetch(`/api/weather?${query}`);
         const data = await response.json();
 
         if (!response.ok) {
-          result.className = 'error';
-          result.textContent = 'Помилка: ' + JSON.stringify(data);
+          showMessage(data.detail || 'Не вдалося отримати погоду.', true);
           return;
         }
 
-        // TODO: показати температуру й швидкість вітру у зрозумілому вигляді.
-        result.textContent = JSON.stringify(data, null, 2);
-      } catch (error) {
-        result.className = 'error';
-        result.textContent = 'Не вдалося звернутися до сервера.';
+        const windUnit = data.wind_speed_unit === 'km/h' ? 'км/год' : data.wind_speed_unit;
+        locationName.textContent = [data.city, data.country].filter(Boolean).join(', ');
+        temperature.textContent = `${number.format(data.temperature)} ${data.temperature_unit}`;
+        wind.textContent = `${number.format(data.wind_speed)} ${windUnit}`;
+        showMessage('');
+        weather.hidden = false;
+      } catch {
+        showMessage('Не вдалося отримати відповідь сервера застосунку.', true);
+      } finally {
+        submit.disabled = false;
       }
     });
   </script>

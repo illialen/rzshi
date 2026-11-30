@@ -1,50 +1,136 @@
-"""Модуль інтеграції із зовнішнім API погоди.
+"""Геокодування й поточна погода з Open-Meteo."""
 
-Це єдине місце застосунку, яке знає про HTTP: адреси сервісів, параметри
-запиту, коди відповіді й формат JSON. Веб-рівень (`app/main.py`) отримує
-звідси готовий результат або зрозумілу помилку і нічого не знає про
-`requests`.
+from dataclasses import dataclass
+import logging
+from sys import float_info
 
-Функції нижче — заготовки. Реалізуйте їх самі, ухваливши по дорозі рішення
-з розділу 4 практичної роботи:
-
-* як передати параметри запиту, не склеюючи URL вручну;
-* яке обмеження часу (timeout) поставити й що робити, коли воно спрацювало;
-* чи однаково реагувати на помилку клієнта (4xx) і сервера (5xx);
-* як повестися, коли міста не знайдено або у відповіді немає потрібних полів;
-* що саме віддавати назовні при успіху і як позначати помилку.
-
-Реальні відповіді обох сервісів збережено в папці `samples/` — подивіться їх
-перед тим, як писати розбір відповіді.
-"""
+import requests
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+TIMEOUT_SECONDS = 5
+TEMPERATURE_FIELD = "temperature_2m"
+WIND_FIELD = "wind_speed_10m"
+
+logger = logging.getLogger(__name__)
 
 
 class WeatherError(Exception):
-    """Помилка отримання погоди, зрозуміла веб-рівню.
+    """Очікуваний збій із кодом і повідомленням для користувача."""
 
-    Заготовка. Вирішіть, чи достатньо одного типу помилки, чи їх варто
-    розрізняти — місто не знайдено, сервіс недоступний, відповідь не та,
-    якої очікували. Від цього залежить, який HTTP-статус поверне застосунок
-    і що побачить користувач.
-    """
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__(message)
+        self.code = code
 
 
-def find_city(name: str):
-    """Знайти координати міста за його назвою.
+class InvalidWeatherResponse(WeatherError):
+    """Сервіс повернув дані, які застосунок не може використати."""
 
-    Що саме повертати — вирішіть самі: пару чисел, словник, окремий тип.
-    Врахуйте випадок, коли міста з такою назвою немає.
-    """
-    raise NotImplementedError("find_city ще не реалізовано")
+    def __init__(self) -> None:
+        super().__init__("invalid_response", "Сервіс погоди повернув дані в неочікуваному форматі.")
 
 
-def get_current_weather(city: str):
-    """Повернути поточну погоду в місті: температуру й швидкість вітру.
+@dataclass(frozen=True)
+class City:
+    name: str
+    latitude: float
+    longitude: float
+    country: str | None
 
-    Це функція, яку викликає веб-рівень. Вона поєднує геокодування і запит
-    прогнозу та віддає результат у зручному для застосунку вигляді.
-    """
-    raise NotImplementedError("get_current_weather ще не реалізовано")
+
+def _get_json(url: str, params: dict[str, str | int | float]) -> dict:
+    try:
+        response = requests.get(url, params=params, timeout=TIMEOUT_SECONDS)
+    except requests.Timeout as exc:
+        raise WeatherError("timeout", "Сервіс погоди відповідає надто довго. Спробуйте ще раз.") from exc
+    except requests.RequestException as exc:
+        raise WeatherError("unavailable", "Сервіс погоди недоступний. Спробуйте пізніше.") from exc
+
+    status = response.status_code
+    if not 200 <= status < 300:
+        logger.warning("Open-Meteo: %s повернув HTTP %s", url, status)
+        if status == 429 or 500 <= status < 600:
+            raise WeatherError("unavailable", "Сервіс погоди тимчасово недоступний. Спробуйте пізніше.")
+        if 400 <= status < 500:
+            raise WeatherError("request_rejected", "Сервіс погоди відхилив запит застосунку.")
+        raise InvalidWeatherResponse()
+
+    try:
+        payload = _read_object(response.json())
+    except ValueError as exc:
+        raise InvalidWeatherResponse() from exc
+    if payload.get("error") is True:
+        raise InvalidWeatherResponse()
+    return payload
+
+
+def _read_object(value: object) -> dict:
+    if not isinstance(value, dict):
+        raise InvalidWeatherResponse()
+    return value
+
+
+def _read_number(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise InvalidWeatherResponse()
+    if not -float_info.max <= value <= float_info.max:
+        raise InvalidWeatherResponse()
+    return float(value)
+
+
+def _read_text(value: object) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise InvalidWeatherResponse()
+    return value
+
+
+def find_city(name: str) -> City:
+    """Повернути перший збіг Open-Meteo та його координати."""
+    name = name.strip()
+    if not name:
+        raise WeatherError("invalid_city", "Введіть назву міста.")
+
+    data = _get_json(GEOCODING_URL, {"name": name, "count": 1, "language": "uk"})
+    results = data.get("results", [])
+    if not isinstance(results, list):
+        raise InvalidWeatherResponse()
+    if not results:
+        raise WeatherError("city_not_found", f"Місто «{name}» не знайдено. Перевірте назву.")
+
+    match = _read_object(results[0])
+    latitude = _read_number(match.get("latitude"))
+    longitude = _read_number(match.get("longitude"))
+    if not (-90 <= latitude <= 90 and -180 <= longitude <= 180):
+        raise InvalidWeatherResponse()
+    country = match.get("country")
+    return City(
+        name=_read_text(match.get("name")),
+        latitude=latitude,
+        longitude=longitude,
+        country=_read_text(country) if country is not None else None,
+    )
+
+
+def get_current_weather(city: str) -> dict[str, str | float | None]:
+    """Знайти місто й повернути показники погоди з одиницями."""
+    location = find_city(city)
+    forecast = _get_json(
+        FORECAST_URL,
+        {
+            "latitude": location.latitude,
+            "longitude": location.longitude,
+            "current": f"{TEMPERATURE_FIELD},{WIND_FIELD}",
+            "temperature_unit": "celsius",
+            "wind_speed_unit": "kmh",
+        },
+    )
+    current = _read_object(forecast.get("current"))
+    units = _read_object(forecast.get("current_units"))
+    return {
+        "city": location.name,
+        "country": location.country,
+        "temperature": _read_number(current.get(TEMPERATURE_FIELD)),
+        "temperature_unit": _read_text(units.get(TEMPERATURE_FIELD)),
+        "wind_speed": _read_number(current.get(WIND_FIELD)),
+        "wind_speed_unit": _read_text(units.get(WIND_FIELD)),
+    }
