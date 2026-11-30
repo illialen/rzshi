@@ -1,0 +1,44 @@
+[
+  {
+    "file": "bus.jpg",
+    "url": "https://raw.githubusercontent.com/ultralytics/ultralytics/main/ultralytics/assets/bus.jpg",
+    "expected": {
+      "bus": 1,
+      "person": 4
+    }
+  },
+  {
+    "file": "zidane.jpg",
+    "url": "https://raw.githubusercontent.com/ultralytics/ultralytics/main/ultralytics/assets/zidane.jpg",
+    "expected": {
+      "person": 2,
+      "tie": 2
+    }
+  },
+  {
+    "file": "chelsea.png",
+    "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/chelsea.png",
+    "expected": {
+      "cat": 1
+    }
+  },
+  {
+    "file": "coffee.png",
+    "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/coffee.png",
+    "expected": {
+      "cup": 1,
+      "spoon": 1
+    }
+  },
+  {
+    "file": "astronaut.png",
+    "url": "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.25.2/skimage/data/astronaut.png",
+    "expected": {
+      "person": 1
+    }
+  },
+  {
+    "file": "blank.png",
+    "expected": {}
+  }
+]

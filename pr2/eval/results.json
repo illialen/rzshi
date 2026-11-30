@@ -1,0 +1,466 @@
+[
+  {
+    "file": "bus.jpg",
+    "expected": {
+      "bus": 1,
+      "person": 4
+    },
+    "observed": {
+      "bus": 1,
+      "person": 4,
+      "stop sign": 1
+    },
+    "missed": {},
+    "extra": {
+      "stop sign": 1
+    },
+    "detections": [
+      {
+        "class": "bus",
+        "confidence": 0.8734,
+        "box": [
+          22.87,
+          231.28,
+          805.0,
+          756.84
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.8657,
+        "box": [
+          48.55,
+          398.55,
+          245.35,
+          902.7
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.8528,
+        "box": [
+          669.47,
+          392.19,
+          809.72,
+          877.04
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.8252,
+        "box": [
+          221.52,
+          405.8,
+          344.97,
+          857.54
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.2611,
+        "box": [
+          0.0,
+          550.53,
+          63.01,
+          873.44
+        ]
+      },
+      {
+        "class": "stop sign",
+        "confidence": 0.2551,
+        "box": [
+          0.06,
+          254.46,
+          32.56,
+          324.87
+        ]
+      }
+    ],
+    "count": 6,
+    "elapsed_ms": 1488.46,
+    "width": 810,
+    "height": 1080,
+    "confidence": 0.25
+  },
+  {
+    "file": "bus.jpg",
+    "expected": {
+      "bus": 1,
+      "person": 4
+    },
+    "observed": {
+      "bus": 1,
+      "person": 3
+    },
+    "missed": {
+      "person": 1
+    },
+    "extra": {},
+    "detections": [
+      {
+        "class": "bus",
+        "confidence": 0.8734,
+        "box": [
+          22.87,
+          231.28,
+          805.0,
+          756.84
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.8657,
+        "box": [
+          48.55,
+          398.55,
+          245.35,
+          902.7
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.8528,
+        "box": [
+          669.47,
+          392.19,
+          809.72,
+          877.04
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.8252,
+        "box": [
+          221.52,
+          405.8,
+          344.97,
+          857.54
+        ]
+      }
+    ],
+    "count": 4,
+    "elapsed_ms": 74.39,
+    "width": 810,
+    "height": 1080,
+    "confidence": 0.7
+  },
+  {
+    "file": "zidane.jpg",
+    "expected": {
+      "person": 2,
+      "tie": 2
+    },
+    "observed": {
+      "person": 2,
+      "tie": 1
+    },
+    "missed": {
+      "tie": 1
+    },
+    "extra": {},
+    "detections": [
+      {
+        "class": "person",
+        "confidence": 0.836,
+        "box": [
+          114.87,
+          197.41,
+          1114.47,
+          711.89
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.819,
+        "box": [
+          748.46,
+          41.86,
+          1143.08,
+          713.02
+        ]
+      },
+      {
+        "class": "tie",
+        "confidence": 0.291,
+        "box": [
+          439.47,
+          437.07,
+          524.35,
+          709.16
+        ]
+      }
+    ],
+    "count": 3,
+    "elapsed_ms": 71.03,
+    "width": 1280,
+    "height": 720,
+    "confidence": 0.25
+  },
+  {
+    "file": "zidane.jpg",
+    "expected": {
+      "person": 2,
+      "tie": 2
+    },
+    "observed": {
+      "person": 2
+    },
+    "missed": {
+      "tie": 2
+    },
+    "extra": {},
+    "detections": [
+      {
+        "class": "person",
+        "confidence": 0.836,
+        "box": [
+          114.87,
+          197.41,
+          1114.47,
+          711.89
+        ]
+      },
+      {
+        "class": "person",
+        "confidence": 0.819,
+        "box": [
+          748.46,
+          41.86,
+          1143.08,
+          713.02
+        ]
+      }
+    ],
+    "count": 2,
+    "elapsed_ms": 56.56,
+    "width": 1280,
+    "height": 720,
+    "confidence": 0.7
+  },
+  {
+    "file": "chelsea.png",
+    "expected": {
+      "cat": 1
+    },
+    "observed": {
+      "cat": 1
+    },
+    "missed": {},
+    "extra": {},
+    "detections": [
+      {
+        "class": "cat",
+        "confidence": 0.8874,
+        "box": [
+          2.5,
+          0.0,
+          431.26,
+          295.37
+        ]
+      }
+    ],
+    "count": 1,
+    "elapsed_ms": 92.93,
+    "width": 451,
+    "height": 300,
+    "confidence": 0.25
+  },
+  {
+    "file": "chelsea.png",
+    "expected": {
+      "cat": 1
+    },
+    "observed": {
+      "cat": 1
+    },
+    "missed": {},
+    "extra": {},
+    "detections": [
+      {
+        "class": "cat",
+        "confidence": 0.8874,
+        "box": [
+          2.5,
+          0.0,
+          431.26,
+          295.37
+        ]
+      }
+    ],
+    "count": 1,
+    "elapsed_ms": 40.58,
+    "width": 451,
+    "height": 300,
+    "confidence": 0.7
+  },
+  {
+    "file": "coffee.png",
+    "expected": {
+      "cup": 1,
+      "spoon": 1
+    },
+    "observed": {
+      "cup": 1,
+      "dining table": 1
+    },
+    "missed": {
+      "spoon": 1
+    },
+    "extra": {
+      "dining table": 1
+    },
+    "detections": [
+      {
+        "class": "cup",
+        "confidence": 0.9229,
+        "box": [
+          168.84,
+          17.02,
+          423.23,
+          326.49
+        ]
+      },
+      {
+        "class": "dining table",
+        "confidence": 0.7156,
+        "box": [
+          0.43,
+          1.15,
+          588.11,
+          393.06
+        ]
+      }
+    ],
+    "count": 2,
+    "elapsed_ms": 40.01,
+    "width": 600,
+    "height": 400,
+    "confidence": 0.25
+  },
+  {
+    "file": "coffee.png",
+    "expected": {
+      "cup": 1,
+      "spoon": 1
+    },
+    "observed": {
+      "cup": 1,
+      "dining table": 1
+    },
+    "missed": {
+      "spoon": 1
+    },
+    "extra": {
+      "dining table": 1
+    },
+    "detections": [
+      {
+        "class": "cup",
+        "confidence": 0.9229,
+        "box": [
+          168.84,
+          17.02,
+          423.23,
+          326.49
+        ]
+      },
+      {
+        "class": "dining table",
+        "confidence": 0.7156,
+        "box": [
+          0.43,
+          1.15,
+          588.11,
+          393.06
+        ]
+      }
+    ],
+    "count": 2,
+    "elapsed_ms": 46.05,
+    "width": 600,
+    "height": 400,
+    "confidence": 0.7
+  },
+  {
+    "file": "astronaut.png",
+    "expected": {
+      "person": 1
+    },
+    "observed": {
+      "person": 1
+    },
+    "missed": {},
+    "extra": {},
+    "detections": [
+      {
+        "class": "person",
+        "confidence": 0.7142,
+        "box": [
+          5.25,
+          13.72,
+          363.48,
+          511.41
+        ]
+      }
+    ],
+    "count": 1,
+    "elapsed_ms": 92.34,
+    "width": 512,
+    "height": 512,
+    "confidence": 0.25
+  },
+  {
+    "file": "astronaut.png",
+    "expected": {
+      "person": 1
+    },
+    "observed": {
+      "person": 1
+    },
+    "missed": {},
+    "extra": {},
+    "detections": [
+      {
+        "class": "person",
+        "confidence": 0.7142,
+        "box": [
+          5.25,
+          13.72,
+          363.48,
+          511.41
+        ]
+      }
+    ],
+    "count": 1,
+    "elapsed_ms": 60.89,
+    "width": 512,
+    "height": 512,
+    "confidence": 0.7
+  },
+  {
+    "file": "blank.png",
+    "expected": {},
+    "observed": {},
+    "missed": {},
+    "extra": {},
+    "detections": [],
+    "count": 0,
+    "elapsed_ms": 59.59,
+    "width": 320,
+    "height": 240,
+    "confidence": 0.25
+  },
+  {
+    "file": "blank.png",
+    "expected": {},
+    "observed": {},
+    "missed": {},
+    "extra": {},
+    "detections": [],
+    "count": 0,
+    "elapsed_ms": 53.92,
+    "width": 320,
+    "height": 240,
+    "confidence": 0.7
+  }
+]

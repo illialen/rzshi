@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Детекція обʼєктів</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 3rem auto; padding: 0 1rem; }
+    form { display: flex; gap: .5rem; align-items: center; margin: 1.5rem 0; flex-wrap: wrap; }
+    button { padding: .5rem 1rem; font-size: 1rem; cursor: pointer; }
+    #result { min-height: 3rem; white-space: pre-wrap; }
+    canvas { display: block; max-width: 100%; height: auto; }
+    canvas[hidden] { display: none; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Детекція обʼєктів</h1>
+
+  <form id="detect-form">
+    <input id="image" type="file" name="image" accept="image/*" required>
+    <label>Поріг <input id="confidence" type="number" min="0.01" max="1" step="0.01" value="0.25"></label>
+    <button type="submit">Знайти обʼєкти</button>
+  </form>
+
+  <div id="result" aria-live="polite"></div>
+  <canvas id="preview" aria-label="Зображення з рамками детекцій" hidden></canvas>
+
+  <script>
+    const form = document.getElementById('detect-form');
+    const result = document.getElementById('result');
+    const preview = document.getElementById('preview');
+    const submit = form.querySelector('button');
+
+    async function draw(file, payload) {
+      const image = await createImageBitmap(file);
+      const scale = Math.min(1, 960 / Math.max(payload.width, payload.height));
+      preview.width = Math.round(payload.width * scale);
+      preview.height = Math.round(payload.height * scale);
+      const ctx = preview.getContext('2d');
+      ctx.drawImage(image, 0, 0, preview.width, preview.height);
+      image.close();
+      ctx.strokeStyle = '#05e5aa';
+      ctx.lineWidth = 3;
+      ctx.font = '14px system-ui';
+      for (const item of payload.detections) {
+        const [x1, y1, x2, y2] = item.box.map(value => value * scale);
+        ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+        const label = item.class + ' ' + Math.round(item.confidence * 100) + '%';
+        const top = Math.max(0, y1 - 20);
+        ctx.fillStyle = '#07352e';
+        ctx.fillRect(x1, top, ctx.measureText(label).width + 8, 20);
+        ctx.fillStyle = 'white';
+        ctx.fillText(label, x1 + 4, top + 15);
+      }
+      preview.hidden = false;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const file = document.getElementById('image').files[0];
+      if (!file) return;
+
+      const data = new FormData();
+      data.append('image', file);
+
+      submit.disabled = true;
+      preview.hidden = true;
+      result.className = '';
+      result.textContent = 'Обробка…';
+
+      try {
+        const response = await fetch('/api/detect?' + new URLSearchParams({confidence: document.getElementById('confidence').value}), { method: 'POST', body: data });
+        const payload = await response.json();
+
+        if (!response.ok) {
+          result.className = 'error';
+          result.textContent = typeof payload.detail === 'string' ? payload.detail : 'Перевірте файл і поріг.';
+          return;
+        }
+
+        const rows = payload.detections.map(item =>
+          item.class + ' · ' + Math.round(item.confidence * 100) + '% · [' + item.box.join(', ') + ']');
+        result.textContent = [payload.count + ' об’єктів · ' + payload.elapsed_ms + ' мс', ...rows].join('\n');
+        try {
+          await draw(file, payload);
+        } catch {
+          preview.hidden = true;
+        }
+      } catch {
+        result.className = 'error';
+        result.textContent = 'Не вдалося звернутися до сервера.';
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
