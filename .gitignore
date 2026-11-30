@@ -27,3 +27,7 @@ pr2/eval/expected.json
 *.swp
 .DS_Store
 Thumbs.db
+
+# Локальні індекси пошуку
+pr5/index/
+pr6/index/
